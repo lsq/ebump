@@ -358,7 +358,7 @@ async function commitAtoms(
 
   let tool = options.commitTool;
   if (tool === "auto") {
-    tool = commandExists(commandName("AUTOBUMP_TS_PKGDEV", "pkgdev")) ? "pkgdev" : "git";
+    tool = commandExists(commandName("EBUMP_PKGDEV", "pkgdev")) ? "pkgdev" : "git";
   }
 
   let result;
@@ -374,7 +374,7 @@ async function commitAtoms(
       options.gpgSign ? "--gpg-sign" : "--no-gpg-sign",
     ];
     args.push("--signoff", options.signoff ? "true" : "false");
-    result = await run(commandName("AUTOBUMP_TS_PKGDEV", "pkgdev"), args, {
+    result = await run(commandName("EBUMP_PKGDEV", "pkgdev"), args, {
       cwd: overlay,
     });
   } else {
@@ -412,7 +412,7 @@ async function validatePackage(
     atom,
     ...(options.distdir ? ["--distdir", options.distdir] : []),
   ];
-  const manifest = await run(commandName("AUTOBUMP_TS_PKGDEV", "pkgdev"), pkgdevArgs, {
+  const manifest = await run(commandName("EBUMP_PKGDEV", "pkgdev"), pkgdevArgs, {
     cwd: overlay,
   });
   if (manifest.status !== 0) {
@@ -425,7 +425,7 @@ async function validatePackage(
       ...(options.pkgcheckNet ? ["--net"] : []),
       `=${atom}-${target}`,
     ];
-    const scan = await run(commandName("AUTOBUMP_TS_PKGCHECK", "pkgcheck"), args, {
+    const scan = await run(commandName("EBUMP_PKGCHECK", "pkgcheck"), args, {
       cwd: overlay,
     });
     if (scan.status !== 0) {
@@ -435,7 +435,7 @@ async function validatePackage(
 
   if (options.emerge) {
     const emerge = await run(
-      commandName("AUTOBUMP_TS_EMERGE", "emerge"),
+      commandName("EBUMP_EMERGE", "emerge"),
       [
         "--oneshot",
         "--backtrack=300",

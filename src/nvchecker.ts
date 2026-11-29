@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { stringify as stringifyToml } from "smol-toml";
+import { stringify as stringifyToml } from "../vendor/smol-toml/dist/index.js";
 import { commandName, run } from "./command.js";
 import { configDirectory, packageConfigs } from "./config.js";
 import { findEbuilds } from "./overlay.js";
@@ -117,7 +117,7 @@ export async function discoverVersions(
     return readVersionsFile(options.versionsJson);
   }
 
-  const stateDir = mkdtempSync(path.join(os.tmpdir(), "autobump-ts-"));
+  const stateDir = mkdtempSync(path.join(os.tmpdir(), "ebump-"));
   const oldverPath = path.join(stateDir, "oldver.json");
   const newverPath = path.join(stateDir, "newver.json");
   const originalOldver = existingOldver(config, configPath);
@@ -145,11 +145,14 @@ export async function discoverVersions(
   writeFileSync(tempConfigPath, stringifyToml(configCopy));
 
   const keyfile = options.keyfile ?? keyfileFromConfig(config, configPath);
+  if (keyfile && !existsSync(keyfile)) {
+    throw new Error(`nvchecker keyfile not found: ${keyfile}`);
+  }
   const args = ["--file", tempConfigPath];
   if (keyfile) args.push("--keyfile", keyfile);
 
   try {
-    const result = await run(commandName("AUTOBUMP_TS_NVCHECKER", "nvchecker"), args, {
+    const result = await run(commandName("EBUMP_NVCHECKER", "nvchecker"), args, {
       cwd: options.overlay,
     });
     if (options.verbose || result.status !== 0) {

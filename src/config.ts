@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { parse as parseToml } from "smol-toml";
+import { parse as parseToml } from "../vendor/smol-toml/dist/index.js";
 import type { NvcheckerConfig, PackageConfig, PackageEntry } from "./types.js";
 
 const ATOM_PATTERN = /^[A-Za-z0-9+_.-]+\/[A-Za-z0-9+_.-]+$/;

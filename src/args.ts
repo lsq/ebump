@@ -14,7 +14,7 @@ const VALUE_OPTIONS = new Set([
 ]);
 
 export function usage(): string {
-  return `Usage: autobump-ts [options] <nvchecker.toml>
+  return `Usage: ebump [options] <nvchecker.toml>
 
 Bump packages listed in an nvchecker config against a local overlay.
 Successful mechanical bumps are committed by default.

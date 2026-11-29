@@ -1,6 +1,7 @@
 # ebump
 
-Mechanical nvchecker-driven bumps for a local Gentoo overlay.
+`ebump` is a standalone command-line tool for mechanical nvchecker-driven
+ebuild bumps in a local Gentoo overlay.
 
 The tool reads an nvchecker config, maps each `category/package` entry to the
 overlay, checks whether the next version is a safe version-only bump, regenerates
@@ -25,12 +26,53 @@ against `9.2.1373`, not against `9999`.
 
 ## Install
 
+From the overlay:
+
 ```bash
-cd tools/autobump-ts
+emerge --ask app-portage/ebump
+```
+
+From a checkout:
+
+```bash
 npm install
 npm run build
 node dist/cli.js --help
 ```
+
+The installed command is `ebump`; the examples below use the checkout entry
+point so they also work before installation.
+
+## Release artifacts
+
+Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`, which builds and
+attaches `ebump-X.Y.Z.tgz` to the GitHub release. The `app-portage/ebump`
+ebuild fetches that asset, so upload or rebuild the same tarball when updating
+the `Manifest`.
+
+## Vendored dependency
+
+`smol-toml` is generated into `vendor/smol-toml/` at build and pack time so the
+installed CLI needs no `node_modules`. The directory is not committed:
+
+```text
+vendor/          # generated, gitignored
+```
+
+To update it:
+
+```bash
+npm ci
+npm install --save-dev --save-exact smol-toml@X.Y.Z
+npm run vendor
+npm test
+```
+
+`npm run vendor` checks that the installed version matches `devDependencies`
+and replaces `vendor/smol-toml/` with that package's `dist/`, `LICENSE`, and
+`package.json`. `npm run build`, `npm test`, and `npm pack` regenerate it
+automatically first. Rebuild the release tarball and regenerate the ebuild
+`Manifest` afterwards.
 
 ## Usage
 

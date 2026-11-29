@@ -1,7 +1,7 @@
 import { commandName, runSync } from "./command.js";
 
 function qatomCommand(): string {
-  return commandName("AUTOBUMP_TS_QATOM", "qatom");
+  return commandName("EBUMP_QATOM", "qatom");
 }
 
 export function normalizePortageVersion(version: string): string {

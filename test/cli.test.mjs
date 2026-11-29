@@ -38,7 +38,7 @@ function write(file, content) {
 }
 
 function createOverlay({ patched = false, version = "1.0.0", ebuild } = {}) {
-  const root = mkdtempSync(path.join(os.tmpdir(), "autobump-ts-test-"));
+  const root = mkdtempSync(path.join(os.tmpdir(), "ebump-test-"));
   git(root, "init", "-q", "-b", "main");
   git(root, "config", "user.name", "Test User");
   git(root, "config", "user.email", "test@example.invalid");
@@ -81,6 +81,7 @@ exit 1
   write(
     nvchecker,
     `#!/bin/sh
+printf '%s\\n' "$@" > "$(dirname "$0")/nvchecker-args"
 config=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -119,8 +120,8 @@ function runCli(root, config, versions, args = []) {
       encoding: "utf8",
       env: {
         ...process.env,
-        AUTOBUMP_TS_PKGDEV: path.join(root, "pkgdev-stub"),
-        AUTOBUMP_TS_NVCHECKER: path.join(root, "nvchecker-stub"),
+        EBUMP_PKGDEV: path.join(root, "pkgdev-stub"),
+        EBUMP_NVCHECKER: path.join(root, "nvchecker-stub"),
       },
     },
   );
@@ -283,6 +284,35 @@ autobump = true
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(existsSync(path.join(root, "app-misc", "demo", "demo-1.0.1.ebuild")), true);
   assert.equal(existsSync(path.join(root, "newver.json")), false);
+});
+
+test("passes the configured keyfile to nvchecker", (t) => {
+  const { root } = createOverlay();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+
+  const config = path.join(root, "nvchecker.toml");
+  const keyfile = path.join(root, "key.toml");
+  write(keyfile, `[keys]\ngithub = "test-token"\n`);
+  write(
+    config,
+    `[__config__]
+keyfile = "key.toml"
+
+["app-misc/demo"]
+source = "github"
+github = "example/demo"
+autobump = true
+`,
+  );
+
+  const result = runCli(root, config, null, ["--dry-run"]);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const args = readFileSync(path.join(root, "nvchecker-args"), "utf8")
+    .split("\n")
+    .filter(Boolean);
+  const keyfileIndex = args.indexOf("--keyfile");
+  assert.notEqual(keyfileIndex, -1, args.join(" "));
+  assert.equal(args[keyfileIndex + 1], keyfile);
 });
 
 test("strips a leading v before comparing versions and checking majors", () => {

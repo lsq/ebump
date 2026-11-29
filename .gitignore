@@ -1,4 +1,6 @@
 node_modules/
 dist/
-.autobump-ts/
+vendor/
+.ebump/
+distfiles/
 *.log
