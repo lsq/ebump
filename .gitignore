@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.autobump-ts/
+*.log

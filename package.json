@@ -1,0 +1,28 @@
+{
+  "name": "@gentoo-zh/autobump-ts",
+  "version": "0.1.0",
+  "description": "Mechanical nvchecker-driven ebuild bumps for a local Gentoo overlay",
+  "type": "module",
+  "bin": {
+    "autobump-ts": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node test/cli.test.mjs",
+    "start": "node dist/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "smol-toml": "1.7.2"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "typescript": "5.9.3"
+  }
+}
