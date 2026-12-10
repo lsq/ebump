@@ -25,7 +25,7 @@
     "node": ">=20"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "smol-toml": "1.9.1",
     "typescript": "5.9.3"
   }
